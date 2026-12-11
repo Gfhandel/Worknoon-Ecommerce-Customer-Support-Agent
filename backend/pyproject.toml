@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ecommerce-support-copilot"
+version = "0.1.0"
+description = "Feature-First Modular FastAPI + Pydantic AI Copilot"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.8.0",
+    "pydantic-settings>=2.4.0",
+    "pydantic-ai>=0.0.18",
+    "sqlalchemy[asyncio]>=2.0.30",
+    "asyncpg>=0.29.0",
+    "aiosqlite>=0.20.0",
+    "alembic>=1.13.0",
+    "greenlet>=3.0.0",
+    "fastembed>=0.3.0",
+    "httpx>=0.27.0",
+    "numpy>=1.26.0",
+    "python-multipart>=0.0.9",
+    "pyjwt>=2.9.0",
+    "bcrypt>=4.0.0",
+    "itsdangerous>=2.2.0",
+    "redis>=5.0.0",
+    "email-validator>=2.1.0",
+    "celery>=5.4.0",
+    "fastapi-mail>=1.4.1",
+    "asgiref>=3.8.0",
+    "pgvector>=0.5.1",
+    "uuid6>=2025.0.1",
+    "logfire[celery,fastapi,sqlalchemy]>=6.1.0",
+    "pypdf>=7.3.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.5.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = ["--import-mode=importlib"]
+testpaths = ["app/modules", "tests"]
+python_files = ["test.py", "test_*.py"]
+pythonpath = ["."]
+markers = [
+    "llm_judge: Live LLM-as-a-judge evaluations (enable with RUN_LLM_EVALS=1)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
