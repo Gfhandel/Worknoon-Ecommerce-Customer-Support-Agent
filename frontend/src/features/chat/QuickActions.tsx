@@ -39,11 +39,6 @@ const CUSTOMER_QUICK_PROMPTS = [
     label: "Return Policy",
     prompt: "What is your return policy window and rules for electronics?",
   },
-  {
-    icon: Receipt,
-    label: "Return an Item",
-    prompt: "I would like to return an item and request a refund",
-  },
 ];
 
 const MANAGER_QUICK_PROMPTS = [
