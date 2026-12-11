@@ -305,7 +305,7 @@ Every tool call receives `SupportDeps`: the signed-in user id, role, and whether
 `issue_refund` reads the order total. It does not let the model invent an amount.
 
 - Total **at or under** `AUTO_APPROVE_REFUND_LIMIT` (default $500): the refund is processed immediately through the Stripe simulator, and the order becomes `REFUNDED`.
-- Total **over** the limit, requested by a customer: the service writes a `PENDING_APPROVAL` refund and the tool raises `ApprovalRequired`. The chat shows a pending-approval card. A manager approves or rejects it on `/admin` (or by asking the copilot while signed in as the manager).
+- Total **over** the limit, requested by a customer: the service writes a `PENDING_APPROVAL` refund and the tool raises `ApprovalRequired`. The chat shows a pending-approval card. A manager approves or rejects it on `/admin` (or by asking the copilot while signed in as the manager). There is a context window of 16 messages in the memory.
 
 Approving calls the same refund service, which simulates a Stripe refund id (`re_...`) and emails the customer through Celery.
 
@@ -366,7 +366,7 @@ Say the architecture notes out loud while you click. The recording should show t
 ### Shot list
 
 1. **App is running locally.** Show `docker compose ps` (or the two dev terminals) and open http://localhost:3000. Optional: http://localhost:8000/health.
-2. **Customer account.** Register a customer. Open http://localhost:8025, open the verification email, and finish signup. Sign in. The sidebar lists starter orders, including a monitor or laptop over $500.
+2. **Customer account.** Register a customer. Open http://localhost:8025, open the verification email, and finish signup. Upon signup of a customer, 5 orders are created and assigned to them, thus: 1 IN_TRANSIT, 1 SHIPPED, 3 PROCESSING. Sign in. The sidebar lists starter orders, including a monitor or laptop over $500.
 3. **Refund request.** In the copilot, ask it to refund that expensive order and give a reason (damaged on arrival is enough for the demo). The reply should say the refund is waiting for a manager, because the total is over $500. If you want the contrast, refund the keyboard or desk pad as well and show that one completes immediately.
 4. **Admin dashboard.** Sign out. Sign in as `manager@manager.com` / `password123`. Open **Admin**. On **Pending refunds**, approve the customer’s request. Briefly show the Orders tab (status changes) and the Tickets tab.
 5. **Architecture, in a few sentences.** Use the notes in the next section. You can leave this README or the `/docs` page visible while you talk.
@@ -407,5 +407,6 @@ frontend/src/app/api/backend/       proxy to FastAPI
 backend/policy-doc.md               sample policy to upload
 docker-compose.yml                  Postgres, Redis, Mailpit, Adminer, API, worker, web
 ```
-#   W o r k n o o n - E c o m m e r c e - C u s t o m e r - S u p p o r t - A g e n t -  
+#   W o r k n o o n - E c o m m e r c e - C u s t o m e r - S u p p o r t - A g e n t - 
+ 
  
