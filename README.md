@@ -14,7 +14,7 @@ You need Docker Desktop, and either a Gemini API key or a Groq API key. The API 
 
 1. Open [Google AI Studio API keys](https://aistudio.google.com/apikey) and sign in with a Google account.
 2. Choose **Create API key**. You can attach it to a new or existing Google Cloud project.
-3. Copy the key. You will paste it into `backend/.env` as `GEMINI_API_KEY`.
+3. Copy the key. You will paste it into `.env` as `GEMINI_API_KEY`.
 
 That key is the Gemini credential. The app uses it for the copilot and the ticket classifier (`PRIMARY_MODEL`, default `google-cloud:gemini-2.5-flash`). Leave `GEMINI_API_KEY` empty only if you set `GROQ_API_KEY` instead.
 
@@ -25,7 +25,7 @@ Logfire is optional. Leave `LOGFIRE_TOKEN` empty and the API still runs. Traces 
 1. Open [Pydantic Logfire](https://logfire.pydantic.dev) and sign in (GitHub or Google).
 2. Create a project, or open the project you want these traces in.
 3. Follow [Create write tokens](https://logfire.pydantic.dev/docs/how-to-guides/create-write-tokens/): in the project, open **Settings**, then **Write tokens**, then **New write token**.
-4. Copy the token. You will paste it into `backend/.env` as `LOGFIRE_TOKEN`.
+4. Copy the token. You will paste it into `.env` as `LOGFIRE_TOKEN`.
 
 A write token can send spans from this app. It is not a read token. Do not commit it. After the stack is up, agent, HTTP, and SQLAlchemy spans show in that Logfire project. The Celery worker records traces when it is started with Logfire instrumentation.
 
@@ -37,7 +37,7 @@ From the repository root:
 Copy-Item backend\.env.example backend\.env
 ```
 
-Edit `backend/.env` and set the keys from the steps above:
+Edit `.env` and set the keys from the steps above:
 
 ```env
 GEMINI_API_KEY=your_google_ai_studio_key
@@ -71,7 +71,7 @@ MAIL_FROM=noreply@example.com
 
 `docker-compose.yml` overrides `DATABASE_URL` and `REDIS_URL` inside the containers so they point at the `db` and `redis` services. Leave the other values in `.env.example` unless you know you need to change them. Replace `JWT_SECRET` before you share the machine with anyone else.
 
-`backend/.env` is gitignored. Do not commit it.
+`.env` is gitignored. Do not commit it.
 
 ### 2. Run the project with Docker
 
@@ -120,12 +120,26 @@ The first backend start runs `alembic upgrade head`. The knowledge-base embeddin
 | Account | Password | Role |
 |---|---|---|
 | `manager@manager.com` | `password123` | Manager |
+| `alice@techcorp.io` | `password123` | Customer |
+| `bob@acme.org` | `password123` | Customer |
+| `david@globex.com` | `password123` | Customer |
+| `emma@initech.io` | `password123` | Customer |
+| `frank@umbrella.co` | `password123` | Customer |
+| `grace@starkind.io` | `password123` | Customer |
+| `henry@waynecorp.com` | `password123` | Customer |
+| `iris@oscorp.net` | `password123` | Customer |
+| `jack@cyberdyne.io` | `password123` | Customer |
+| `karen@soylent.co` | `password123` | Customer |
+| `liam@tyrell.io` | `password123` | Customer |
+| `maya@weyland.com` | `password123` | Customer |
+| `noah@aperture.org` | `password123` | Customer |
+| `olivia@blackmesa.io` | `password123` | Customer |
 
-It also loads five products (keyboard, desk pad, monitor, laptop, standing desk). It does not create a customer. Register one in the app.
+14 customer and 1 manager making it a total of 15 users, 15 products. Each seeded user is assigned 3 orders.
 
 ### 4. Load store policy into the copilot
 
-Sign in as the manager (manager@manager.com - password123), open **Upload knowledge**, and upload `backend/policy-doc.md` (or paste a policy of at least 10 characters).
+Sign in as the manager (manager@manager.com - password123), open **Upload knowledge**, and upload `backend/policy-doc.md`.
 
 Until a document is uploaded, policy answers have nothing to retrieve. Uploading another document **replaces** this one. See [Trade-offs](#assumptions-and-trade-offs).
 
@@ -148,7 +162,7 @@ uv run --env-file .env uvicorn app.main:app --reload --host 127.0.0.1 --port 800
 
 `uv run --env-file .env` matters. Application settings are read from `.env`, and the Gemini client also reads `GEMINI_API_KEY` from the process environment. Docker Compose injects `env_file` for you. A bare `uvicorn` launch does not.
 
-For host-side mail, set `MAIL_SERVER=localhost` and `MAIL_PORT=1025` in `backend/.env`.
+For host-side mail, set `MAIL_SERVER=localhost` and `MAIL_PORT=1025` in `.env`.
 
 Frontend (from `frontend/`):
 
@@ -163,7 +177,7 @@ The Next.js route `src/app/api/backend/[...path]` proxies `/api/*` to `BACKEND_U
 
 ## API keys and environment variables
 
-Copy `backend/.env.example` to `backend/.env`. The settings object loads that file. Names below are the ones the process must actually see.
+Copy `.env.example` to `.env`. The settings object loads that file. Names below are the ones the process must actually see.
 
 | Variable | Required | Purpose |
 |---|---|---|
@@ -260,9 +274,9 @@ Each backend module under `backend/app/modules/` owns its models, schemas, repos
 | `knowledge_base` | Chunking, local embeddings, hybrid search. |
 | `copilot` | Agent, guardrails, SSE chat, human-in-the-loop resume. |
 
-The browser never holds the database URL. It sends the JWT to the Next.js proxy, and the proxy forwards `/api/...` to FastAPI.
 
-Postgres, Redis, Mailpit, and Adminer are published on localhost for this demo. Treat that compose file as a local development stack, not a production deployment. The Postgres password in `docker-compose.yml` is a local default (`postgres` / `postgrespassword`). LLM keys and `JWT_SECRET` stay in `backend/.env`.
+
+Postgres, Redis, Mailpit, and Adminer are published on localhost for this demo. Treat that compose file as a local development stack, not a production deployment. The Postgres password in `docker-compose.yml` is a local default (`postgres` / `postgrespassword`). LLM keys and `JWT_SECRET` stay in `.env`.
 
 ---
 
@@ -280,11 +294,11 @@ On import, the copilot agent and the ticket classifier call `settings.active_mod
 
 `backend/app/modules/copilot/agent.py` builds one agent and attaches five toolsets:
 
-- **products** — look up the catalog
-- **orders** — look up an order, list orders, and (managers) update status
-- **refunds** — issue a refund, list pending refunds, approve or reject
-- **knowledge_base** — `search_knowledge_base`
-- **support** — create and update tickets, escalate, open the return-details form
+- **products** - look up the catalog
+- **orders** - look up an order, list orders, and (managers) update status
+- **refunds** - issue a refund, list pending refunds, approve or reject
+- **knowledge_base** - `search_knowledge_base`
+- **support** - create and update tickets, escalate, open the return-details form
 
 The system prompt in `backend/app/modules/copilot/system_prompt.py` tells the model to search the knowledge base before answering policy questions, and to collect return details before refunding a delivered order.
 
@@ -305,7 +319,7 @@ Every tool call receives `SupportDeps`: the signed-in user id, role, and whether
 `issue_refund` reads the order total. It does not let the model invent an amount.
 
 - Total **at or under** `AUTO_APPROVE_REFUND_LIMIT` (default $500): the refund is processed immediately through the Stripe simulator, and the order becomes `REFUNDED`.
-- Total **over** the limit, requested by a customer: the service writes a `PENDING_APPROVAL` refund and the tool raises `ApprovalRequired`. The chat shows a pending-approval card. A manager approves or rejects it on `/admin` (or by asking the copilot while signed in as the manager). There is a context window of 16 messages in the memory.
+- Total **over** the limit, requested by a customer: the service writes a `PENDING_APPROVAL` refund and the tool raises `ApprovalRequired`. The chat shows a pending-approval card. A manager approves or rejects it on `/admin`. There is a context window of 16 messages in the memory.
 
 Approving calls the same refund service, which simulates a Stripe refund id (`re_...`) and emails the customer through Celery.
 
@@ -352,16 +366,15 @@ Other choices, made so the demo can run locally:
 - **An LLM key is mandatory.** There is no offline mock model on the running server.
 - **Embeddings are local and English-oriented** (`bge-small-en-v1.5`). That avoids a second paid API and keeps vectors the same size as the `vector(384)` column. Quality is lower than a large hosted embedding model, and the index is rebuilt from scratch on every upload because the previous vectors are discarded.
 - **Refunds are full-order.** The agent cannot refund a single line item or type an arbitrary amount.
+- **Test cases.** Full project test was eliminated just to simplify the project.
 
 ---
 
 ## Demo video walkthrough
 
-Record a 3–5 minute screen capture with this script, then put the link here before you submit:
+**Demo video:** https://www.youtube.com/watch?v=3NfIprxnA1k&list=PLd3esVqE0jQY 
+This is a YT playlist. The video is broken down into 2 part.
 
-**Demo video:** _add the link to your recording_
-
-Say the architecture notes out loud while you click. The recording should show the app running locally, one customer refund that needs a manager, the admin dashboard, and a short explanation of the design below.
 
 ### Shot list
 
@@ -382,6 +395,8 @@ Say the architecture notes out loud while you click. The recording should show t
 ---
 
 ## Tests
+
+Full project test was not included.
 
 From `backend/`, with the same environment the API uses:
 
